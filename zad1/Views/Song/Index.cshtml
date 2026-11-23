@@ -10,6 +10,35 @@
     <a asp-action="Create">Create New Song</a>
 </p>
 
+<div class="row mb-3">
+    <div class="col-md-3">
+        <label class="form-label">Song Title</label>
+        <input type="text"
+               id="search"
+               class="form-control"
+               placeholder="Search by title..." />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">Release Year</label>
+        <input type="number"
+               id="release"
+               min="0"
+               class="form-control"
+               placeholder="Search by year..." />
+    </div>
+</div>
+<div class="col-md-3">
+    <label class="form-label">Sort By</label>
+    <select id="sortOrder" class="form-control">
+        <option value="title_asc">Title A-Z</option>"
+        <option value="title_desc">Title Z-A</option>
+        <option value="release_year">Year</option>
+    </select>
+</div>
+<div class="col-md-2 d-flex align-items-end">
+    <button type="button" id="clearFilters" class="btn btn-primary">Clear Filters</button>
+</div>
+
 <table class="table">
     <thead>
         <tr>
@@ -25,7 +54,7 @@
             <th></th>
         </tr>
     </thead>
-    <tbody>
+    <tbody id="songsTable">
         @foreach (var song in Model)
         {
             <tr>
@@ -47,3 +76,9 @@
         }
     </tbody>
 </table>
+
+@section Scripts {
+    <script src="~/js/SongFilter.js"
+            asp-append-version="true">
+    </script>
+}

@@ -37,7 +37,22 @@ namespace zad1.Controllers
             }
             return View(model);
         }
+        public async Task<IActionResult> GetFilteredSongs(
+       string? search = null,
+       int? release = null,
+       string? sortOrder = null)
+        {
+            var songs = await songserv.GetAllSongAsync(search, release, sortOrder);
+            var result = songs.Select(d => new
+            {
+                Id = d.Id,
+                Title = d.Title,
+                ReleaseYear = d.ReleaseYear,
+                ArtistName = d.Artist?.Name ?? ""
+            }).ToList();
 
+            return Json(result);
+        }
         public async Task<IActionResult> Create()
         {
             var viewModel = new SongCreateViewModel

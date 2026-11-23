@@ -5,6 +5,7 @@ using Proj.Core.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -45,13 +46,40 @@ namespace Proj.Core.Services
             .FirstOrDefaultAsync(x => x.Id == id);
         }
 
-        public async Task<List<Song>> GetAllSongAsync()
+        public async Task<List<Song>> GetAllSongAsync(
+            string? search = null,
+            int? release = null,
+            string? sortOrder = null)
         {
-            return await context.Songs
+            IQueryable<Song> query = context.Songs
                   .Include(s => s.Artist)
-                  .Include(x => x.SongPlaylists)
-                  .ThenInclude(x => x.Playlist)
-                  .ToListAsync();
+                  .Include(x => x.SongPlaylists) //dali taka da ostane
+                  .ThenInclude(x => x.Playlist);
+            if (!string.IsNullOrEmpty(search))
+            {
+                query = query.Where(x => x.Title.Contains(search));
+            }
+            if (release.HasValue)
+            {
+                string releaseText = release.Value.ToString();
+                query = query.Where(t => t.ReleaseYear != null && t.ReleaseYear.ToString()!.Contains(releaseText));
+            }
+            switch (sortOrder)
+            {
+                case "title_asc":
+                    query = query.OrderBy(h => h.Title).ThenBy(d => d.ReleaseYear);
+                    break;
+                case "title_desc":
+                    query = query.OrderByDescending(h => h.Title).ThenBy(d => d.ReleaseYear);
+                    break;
+                case "release_year":
+                    query = query.OrderBy(h => h.ReleaseYear).ThenBy(h => h.Title);
+                    break;
+                default:
+                    query = query.OrderBy(h => h.Title).ThenBy(d => d.ReleaseYear);
+                    break;
+            }
+            return await query.ToListAsync();
         }
 
         public async Task<Song?> GetSongByIdAsync(int id)
