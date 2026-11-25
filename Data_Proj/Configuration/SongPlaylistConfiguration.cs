@@ -13,6 +13,16 @@ namespace Data_Proj.Configuration
     {
         public void Configure(EntityTypeBuilder<SongPlaylist> builder)
         {
+            builder.HasKey(dp => new { dp.SongId, dp.PlaylistId});
+            builder.HasOne(dp => dp.Song)
+                .WithMany(d => d.SongPlaylists)
+                .HasForeignKey(dp => dp.SongId)
+                .OnDelete(DeleteBehavior.Cascade);
+            builder.HasOne(dp => dp.Playlist)
+              .WithMany(d => d.SongPlaylists)
+              .HasForeignKey(dp => dp.PlaylistId)
+              .OnDelete(DeleteBehavior.Cascade);
+
             builder.HasData(
                 new SongPlaylist { SongId = 1, PlaylistId = 3 },
                 new SongPlaylist { SongId = 2, PlaylistId = 2 },

@@ -13,6 +13,13 @@ namespace Data_Proj.Configuration
     {
         public void Configure(EntityTypeBuilder<Playlist> builder)
         {
+
+            builder.Property(h => h.Title)
+               .IsRequired()
+               .HasMaxLength(30);
+            builder.Property(h => h.Description)
+               .HasMaxLength(30);
+
             builder.HasData(
                 new Playlist
                 {

@@ -13,6 +13,15 @@ namespace Data_Proj.Configuration
     {
         public void Configure(EntityTypeBuilder<Artist> builder)
         {
+            builder.Property(h => h.Name)
+                .IsRequired()
+                .HasMaxLength(50);
+            builder.Property(h => h.Genre)
+               .IsRequired()
+               .HasMaxLength(30);
+            builder.Property(h => h.FoundedYear)
+                .IsRequired();
+
             builder.HasData(
                 new Artist
                 {

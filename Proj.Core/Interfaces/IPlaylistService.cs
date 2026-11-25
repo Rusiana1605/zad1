@@ -12,7 +12,7 @@ namespace Proj.Core.Interfaces
         Task<List<Playlist>> GetAllPlaylistsAsync();
         Task<Playlist?> GetPlaylistByIdAsync(int id);
         Task<Playlist?> GetPlaylistWithSongsAsync(int id);
-        Task AddPlaylistAsync(Playlist playlist);
+        Task AddPlaylistAsync(Playlist playlist,List<int> songsId);
         Task UpdatePlaylistAsync(Playlist playlist, List<int> songsIds);
         Task DeletePlaylistAsync(int id);
     }

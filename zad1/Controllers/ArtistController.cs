@@ -132,7 +132,6 @@ namespace zad1.Controllers
         public async Task<IActionResult> Delete(int id)
         {
             var artist = await artistserv.GetArtistByIdAsync(id);
-
             if (artist == null)
             {
                 return NotFound();
@@ -141,27 +140,27 @@ namespace zad1.Controllers
             var model = new ArtistDeleteViewModel
             {
                 Id = artist.Id,
-                Name = artist.Name,
-                Genre = artist.Genre
+                Name = artist.Name
             };
 
             return View(model);
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
         [ActionName("Delete")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var artist = await artistserv.GetArtistByIdAsync(id);
-            if (artist == null)
+            try
             {
-                return NotFound();
+                await artistserv.DeleteArtistAsync(id);
+                return RedirectToAction(nameof(Index));
             }
-
-            await artistserv.DeleteArtistAsync(id);
-
-            return RedirectToAction(nameof(Index));
+            catch (InvalidOperationException ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+                return RedirectToAction(nameof(Index));
+            }
         }
     }
 }

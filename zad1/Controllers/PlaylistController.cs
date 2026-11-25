@@ -12,33 +12,37 @@ namespace zad1.Controllers
     {
         private readonly IPlaylistService playserv;
         private readonly ISongService songserv;
+
         public PlaylistController(IPlaylistService playserv, ISongService songserv)
         {
             this.playserv = playserv;
             this.songserv = songserv;
         }
+
         public async Task<IActionResult> Index()
         {
-            var patients = await playserv.GetAllPlaylistsAsync();
-            var model = new List<PlaylistIndexViewModel>();
-            foreach (var patient in patients)
+            var playlists = await playserv.GetAllPlaylistsAsync();
+            var model = playlists.Select(p => new PlaylistIndexViewModel
             {
-                model.Add(new PlaylistIndexViewModel
-                {
-                    Id = patient.Id,
-                    Title = patient.Title,
-                    Description = patient.Description,
-                    SongsCount = patient.SongPlaylists.Select(dp => dp.SongId).Count()
-                });
-            }
+                Id = p.Id,
+                Title = p.Title,
+                Description = p.Description,
+                SongsName = string.Join(", ", p.SongPlaylists
+                    .Where(sp => sp.Song != null)
+                    .Select(sp => $"{sp.Song.Title} {sp.Song.ReleaseYear}"))
+            }).ToList();
+
             return View(model);
         }
+
         public async Task<IActionResult> Create()
         {
             await LoadSongs();
             return View();
         }
+
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(PlaylistCreateViewModel model)
         {
             if (ModelState.IsValid)
@@ -46,120 +50,128 @@ namespace zad1.Controllers
                 var playlist = new Playlist
                 {
                     Title = model.Title,
-                    Description = model.Description,
+                    Description = model.Description
                 };
-                if (model.SongsIds != null)
-                {
-                    foreach (var songId in model.SongsIds)
-                    {
-                        playlist.SongPlaylists.Add(new SongPlaylist
-                        {
-                            SongId = songId,
-                        });
-                    }
-                }
-               await playserv.AddPlaylistAsync(playlist);
+
+                await playserv.AddPlaylistAsync(playlist, model.SongsIds ?? new List<int>());
                 return RedirectToAction(nameof(Index));
             }
+
             await LoadSongs(model.SongsIds ?? new List<int>());
             return View(model);
         }
-        public async Task LoadSongs(List<int> selectedSongs = null)  
+
+        public async Task LoadSongs(List<int>? selectedSongs = null)
         {
             var songs = await songserv.GetAllSongAsync();
-            var ss = songs.Select(d => new
+            var songItems = songs.Select(d => new
             {
                 d.Id,
-                Name = d.Title + " " + d.ReleaseYear
+                Name = $"{d.Title} {d.ReleaseYear}"
             }).ToList();
-            ViewBag.Songs = new MultiSelectList(ss, "Id", "Name", selectedSongs);
+
+            ViewBag.Songs = new MultiSelectList(songItems, "Id", "Name", selectedSongs);
         }
+
         public async Task<IActionResult> Details(int id)
         {
-            var patient = await playserv.GetPlaylistWithSongsAsync(id);
-            if (patient == null)
+            var playlist = await playserv.GetPlaylistWithSongsAsync(id);
+            if (playlist == null)
             {
                 return NotFound();
             }
+
             var model = new PlaylistDetailsViewModel
             {
-                Id = patient.Id,
-                Title = patient.Title,
-                Description = patient.Description,
-                SongsName = patient.SongPlaylists.Select(dp => dp.Song.Title).ToList()
+                Id = playlist.Id,
+                Title = playlist.Title,
+                Description = playlist.Description,
+                SongsName = playlist.SongPlaylists
+                    .Where(sp => sp.Song != null)
+                    .Select(sp => sp.Song.Title)
+                    .ToList()
             };
+
             return View(model);
         }
+
         public async Task<IActionResult> Edit(int id)
         {
-            var patient = await playserv.GetPlaylistWithSongsAsync(id);
-            if (patient == null)
+            var playlist = await playserv.GetPlaylistWithSongsAsync(id);
+            if (playlist == null)
             {
                 return NotFound();
             }
+
             var model = new PlaylistEditViewModel
             {
-                Id = patient.Id,
-                Title = patient.Title,
-                Description = patient.Description,
-                SongIds = patient.SongPlaylists.Select(dp => dp.SongId).ToList()
+                Id = playlist.Id,
+                Title = playlist.Title,
+                Description = playlist.Description,
+                SongIds = playlist.SongPlaylists.Select(sp => sp.SongId).ToList()
             };
+
             await LoadSongs(model.SongIds);
             return View(model);
         }
+
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, PlaylistEditViewModel model)
         {
             if (id != model.Id)
             {
                 return NotFound();
             }
+
             if (ModelState.IsValid)
             {
-                var patient = await playserv.GetPlaylistWithSongsAsync(id);
-                if (patient == null)
+                var playlist = await playserv.GetPlaylistWithSongsAsync(id);
+                if (playlist == null)
                 {
                     return NotFound();
                 }
-                patient.Title = model.Title;
-                patient.Description = model.Description;
-                // Update doctor associations
-                patient.SongPlaylists.Clear();
-                foreach (var doctorId in model.SongIds)
-                {
-                    patient.SongPlaylists.Add(new SongPlaylist
-                    {
-                        SongId = doctorId,
-                        PlaylistId = patient.Id
-                    });
-                }
-                await playserv.UpdatePlaylistAsync(patient, model.SongIds);
+
+                playlist.Title = model.Title;
+                playlist.Description = model.Description;
+
+                await playserv.UpdatePlaylistAsync(playlist, model.SongIds ?? new List<int>());
                 return RedirectToAction(nameof(Index));
             }
+
             await LoadSongs(model.SongIds);
             return View(model);
         }
+
         public async Task<IActionResult> Delete(int id)
         {
-            var patient = await playserv.GetPlaylistByIdAsync(id);
-            if (patient == null)
+            var playlist = await playserv.GetPlaylistByIdAsync(id);
+            if (playlist == null)
             {
                 return NotFound();
             }
-            await playserv.DeletePlaylistAsync(id);
-            return RedirectToAction(nameof(Index));
+
+            var model = new PlaylistDeleteViewModel
+            {
+                Id = playlist.Id,
+                Title = playlist.Title
+            };
+
+            return View(model);
         }
 
         [HttpPost]
         [ActionName("Delete")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var patient = await playserv.GetPlaylistByIdAsync(id);
-            if (patient != null)
+            var playlist = await playserv.GetPlaylistByIdAsync(id);
+            if (playlist == null)
             {
-                await playserv.DeletePlaylistAsync(id);
+                return NotFound();
             }
 
+            await playserv.DeletePlaylistAsync(id);
             return RedirectToAction(nameof(Index));
         }
     }

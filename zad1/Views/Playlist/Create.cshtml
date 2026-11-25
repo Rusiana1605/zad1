@@ -1,6 +1,5 @@
 ﻿@model zad1.ViewModels.Playlist.PlaylistCreateViewModel
 
-
 @{
     ViewData["Title"] = "Create Playlist";
 }
@@ -27,9 +26,11 @@
             </div>
 
             <div class="form-group mb-3">
-                <label class="control-label">Songs</label>
-                <select asp-for="SongsIds" class="form-control" asp-items="ViewBag.Songs" multiple="multiple">
-                </select>
+                <label asp-for="SongsIds" class="control-label">Songs</label>
+                <select asp-for="SongsIds"
+                        asp-items="ViewBag.Songs"
+                        class="form-control"
+                        multiple></select>
                 <span asp-validation-for="SongsIds" class="text-danger"></span>
             </div>
 

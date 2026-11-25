@@ -15,5 +15,6 @@ namespace zad1.ViewModels.Song
         public int ReleaseYear { get; set; }
         public int ArtistId { get; set; }
         public IEnumerable<SelectListItem>? Artists { get; set; }
+        public  List<int> PlaylistIds { get; set; }
     }
 }

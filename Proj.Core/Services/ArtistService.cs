@@ -26,12 +26,22 @@ namespace Proj.Core.Services
         }
         public async Task DeleteArtistAsync(int id)
         {
-            var hospital = await context.Artists.FindAsync(id);
-            if (hospital != null)
+            var artist = await context.Artists
+                .Include(a => a.Songs)
+                .FirstOrDefaultAsync(a => a.Id == id);
+
+            if (artist == null)
             {
-                context.Artists.Remove(hospital);
-                await context.SaveChangesAsync();
+                return;
             }
+
+            if (artist.Songs.Any())
+            {
+                throw new InvalidOperationException("Cannot delete an artist that has songs.");
+            }
+
+            context.Artists.Remove(artist);
+            await context.SaveChangesAsync();
         }
 
         public async Task<List<Artist>> GetAllArtistsAsync(

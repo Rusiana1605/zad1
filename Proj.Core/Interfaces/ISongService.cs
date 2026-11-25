@@ -17,7 +17,7 @@ namespace Proj.Core.Interfaces
         Task<Song?> GetSongByIdAsync(int id);
         Task<Song?> GeSongDetailAsync(int id);
         Task AddSongAsync(Song song);
-        Task UpdateSongAsync(Song song);
+        Task UpdateSongAsync(Song song, List<int> playlistsIds);
         Task DeleteSongAsync(int id);
     }
 }

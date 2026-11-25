@@ -7,64 +7,37 @@
 <h1>Create Song</h1>
 
 <form asp-action="Create" method="post">
-
-    <div class="form-group">
-        <label asp-for="Title"></label>
-
-        <input asp-for="Title"
-               class="form-control" />
-
-        <span asp-validation-for="Title"
-              class="text-danger"></span>
+    <div class="form-group mb-3">
+        <label asp-for="Title" class="control-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
     </div>
 
-    <br />
-
-    <div class="form-group">
-        <label asp-for="ReleaseYear">
-            Release Year
-        </label>
-
-        <input asp-for="ReleaseYear"
-               class="form-control" />
-
-        <span asp-validation-for="ReleaseYear"
-              class="text-danger"></span>
+    <div class="form-group mb-3">
+        <label asp-for="ReleaseYear" class="control-label">Release Year</label>
+        <input asp-for="ReleaseYear" class="form-control" />
+        <span asp-validation-for="ReleaseYear" class="text-danger"></span>
     </div>
 
-    <br />
-
-    <div class="form-group">
-
-        <label asp-for="ArtistId">
-            Artist
-        </label>
-
+    <div class="form-group mb-3">
+        <label asp-for="ArtistId" class="control-label">Artist</label>
         <select asp-for="ArtistId"
                 asp-items="Model.Artists"
                 class="form-control">
-
-            <option value="">
-                -- Select Artist --
-            </option>
-
+            <option value="">-- Select Artist --</option>
         </select>
-
-        <span asp-validation-for="ArtistId"
-              class="text-danger"></span>
-
+        <span asp-validation-for="ArtistId" class="text-danger"></span>
     </div>
 
-    <br />
+    <div class="form-group mb-3">
+        <label asp-for="PlaylistsIds" class="control-label">Playlists</label>
+        <select asp-for="PlaylistsIds"
+                asp-items="ViewBag.Playlists"
+                class="form-control"
+                multiple></select>
+        <span asp-validation-for="PlaylistsIds" class="text-danger"></span>
+    </div>
 
-    <button type="submit"
-            class="btn btn-primary">
-        Create
-    </button>
-
-    <a asp-action="Index"
-       class="btn btn-secondary">
-        Back
-    </a>
-
+    <button type="submit" class="btn btn-primary">Create</button>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
 </form>

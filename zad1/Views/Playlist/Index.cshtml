@@ -20,7 +20,7 @@
                 @Html.DisplayNameFor(model => model.Description)
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.SongsCount)
+                @Html.DisplayNameFor(model => model.SongsName)
             </th>
             <th></th>
         </tr>
@@ -36,7 +36,7 @@
                     @Html.DisplayFor(modelItem => patient.Description)
                 </td>
                 <td>
-                    @Html.DisplayFor(modelItem => patient.SongsCount)
+                    @Html.DisplayFor(modelItem => patient.SongsName)
                 </td>
                 <td>
                     <a asp-action="Edit" asp-route-id="@patient.Id">Edit</a> |

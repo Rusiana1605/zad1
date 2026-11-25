@@ -24,25 +24,6 @@ namespace Data_Proj
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-
-         
-            modelBuilder.Entity<SongPlaylist>()
-                .HasKey(sp => new { sp.SongId, sp.PlaylistId });
-
-            modelBuilder.Entity<SongPlaylist>()
-                .HasOne(sp => sp.Song)
-                .WithMany() 
-                .HasForeignKey(sp => sp.SongId);
-
-            modelBuilder.Entity<SongPlaylist>()
-                .HasOne(sp => sp.Playlist)
-                .WithMany(p => p.SongPlaylists)
-                .HasForeignKey(sp => sp.PlaylistId);
-            modelBuilder.Entity<Artist>()
-            .HasMany(h => h.Songs)
-            .WithOne(d => d.Artist)
-            .HasForeignKey(d => d.ArtistId)
-            .OnDelete(DeleteBehavior.Cascade);
             modelBuilder.ApplyConfiguration(new Configuration.ArtistConfiguration());
             modelBuilder.ApplyConfiguration(new Configuration.SongConfiguration());
             modelBuilder.ApplyConfiguration(new Configuration.SongPlaylistConfiguration());
