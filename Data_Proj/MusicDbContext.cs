@@ -1,4 +1,5 @@
-﻿using Data_Proj.Entities;
+﻿using Data_Proj.Configuration;
+using Data_Proj.Entities;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -24,10 +25,11 @@ namespace Data_Proj
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-            modelBuilder.ApplyConfiguration(new Configuration.ArtistConfiguration());
-            modelBuilder.ApplyConfiguration(new Configuration.SongConfiguration());
-            modelBuilder.ApplyConfiguration(new Configuration.SongPlaylistConfiguration());
-            modelBuilder.ApplyConfiguration(new Configuration.PlaylistConfiguration());
+            modelBuilder.ApplyConfiguration(new ArtistConfiguration());
+            modelBuilder.ApplyConfiguration(new SongConfiguration());
+            modelBuilder.ApplyConfiguration(new SongPlaylistConfiguration());
+            modelBuilder.ApplyConfiguration(new PlaylistConfiguration());
+            modelBuilder.ApplyConfiguration(new UserConfiguration());
         }
     }
 }

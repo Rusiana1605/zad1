@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -19,7 +20,10 @@ namespace Data_Proj.Configuration
                .HasMaxLength(30);
             builder.Property(h => h.Description)
                .HasMaxLength(30);
-
+            builder.HasOne(d => d.User)
+             .WithOne(u => u.Playlist)
+             .HasForeignKey<Playlist>(d => d.UserId)
+             .OnDelete(DeleteBehavior.Restrict);
             builder.HasData(
                 new Playlist
                 {

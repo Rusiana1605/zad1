@@ -20,5 +20,7 @@ namespace Data_Proj.Entities
         public string Description { get; set; }
 
         public ICollection<SongPlaylist> SongPlaylists { get; set; } = new List<SongPlaylist>();
+        public Guid? UserId { get; set; } = null;
+        public User? User { get; set; }
     }
 }
