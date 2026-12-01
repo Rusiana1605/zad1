@@ -66,7 +66,7 @@ namespace zad1.Controllers
 
         public async Task<IActionResult> Details(int id)
         {
-            var artist = await artistserv.GetArtistByIdAsync(id);
+            var artist = await artistserv.GetArtistDetailAsync(id);
 
             if (artist == null)
             {
@@ -79,6 +79,7 @@ namespace zad1.Controllers
                 Name = artist.Name,
                 Genre = artist.Genre,
                 FoundedYear = artist.FoundedYear,
+                SongsName = string.Join(",",artist.Songs.Select(dp => dp.Title))
             };
 
             return View(model);
