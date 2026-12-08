@@ -1,5 +1,7 @@
 ﻿using Data_Proj.Configuration;
 using Data_Proj.Entities;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -9,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace Data_Proj
 {
-    public class MusicDbContext:DbContext
+    public class MusicDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>
     {
         public MusicDbContext(
             DbContextOptions<MusicDbContext> options)

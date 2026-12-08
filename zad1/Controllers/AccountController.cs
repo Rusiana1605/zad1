@@ -35,7 +35,7 @@ namespace zad1.Controllers
                 );
             if (resilt.Succeeded)
             {
-                return RedirectToAction("Index", "Hospital");
+                return RedirectToAction("Index", "Artist");
             }
             ModelState.AddModelError("", "Invalid login attempt.");
             return View(model);
@@ -44,6 +44,41 @@ namespace zad1.Controllers
         public IActionResult Register()
         {
             return View();
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Register(RegisterViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+            var user = new User
+            {
+                Id = Guid.NewGuid(),
+                UserName = model.UserName,
+                FirstName = model.FirstName,
+                LirstName = model.LastName,
+                Email = model.Email
+            };
+            var result = await userManager.CreateAsync(user, model.Password);
+            if (result.Succeeded)
+            {
+                return RedirectToAction("Login");
+            }
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError("", error.Description);
+            }
+            return View(model);
+
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Logout()
+        {
+            await signIn.SignOutAsync();
+            return RedirectToAction("Login", "Account");
         }
         public IActionResult Index()
         {

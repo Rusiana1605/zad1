@@ -1,4 +1,6 @@
 using Data_Proj;
+using Data_Proj.Entities;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Proj.Core.Interfaces;
 using Proj.Core.Services;
@@ -11,6 +13,9 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<MusicDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddIdentity<User, IdentityRole<Guid>>()
+    .AddEntityFrameworkStores<MusicDbContext>()
+    .AddDefaultTokenProviders();
 builder.Services.AddScoped<IArtistSevice, ArtistService>();
 builder.Services.AddScoped<IPlaylistService, PlaylistService>();
 builder.Services.AddScoped<ISongService, SongService>();
